@@ -1,0 +1,689 @@
+<!doctype html>
+<!-- Docker pas à pas · conçu et construit par Sohayb · https://github.com/Sohayb05/docker-pas-a-pas · © 2026 -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Cours interactif Docker en français : chaque idée est un schéma animé qu'on avance étape par étape. Conteneurs, images, volumes, réseaux, NAT, load balancer nginx, Docker Compose et dépannage.">
+<meta name="author" content="Sohayb">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%231f63a0' stroke='%231d1b18' stroke-width='2'/%3E%3Ctext x='16' y='22.5' font-family='Arial,sans-serif' font-size='18' font-weight='700' fill='%23fff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Docker pas à pas">
+<meta property="og:title" content="Docker pas à pas · un cours interactif de Sohayb">
+<meta property="og:description" content="Docker expliqué avec des maquettes 3D animées : conteneurs, images, réseaux, NAT et les 7 algorithmes de load balancing de nginx.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Docker pas à pas · un cours interactif de Sohayb">
+<meta name="twitter:image" content="og.png">
+<meta name="theme-color" content="#1d6fd1">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Docker pas à pas · par Sohayb</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/iso.css">
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Ouvrir le sommaire" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <a class="brand" href="#accueil">
+      <span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><g fill="#fff"><rect x="2" y="9" width="4" height="4" rx="1"/><rect x="7" y="9" width="4" height="4" rx="1"/><rect x="12" y="9" width="4" height="4" rx="1"/><rect x="7" y="4" width="4" height="4" rx="1"/><rect x="12" y="4" width="4" height="4" rx="1"/><path d="M1 14.5h18c-1 2.6-3.6 4-7 4H6c-2.6 0-4.4-1.5-5-4z" opacity=".75"/></g></svg></span>
+      <span class="brand-txt"><b>Docker pas à pas</b><small>cours interactif · par <span class="by">Sohayb</span></small></span>
+    </a>
+    <div class="crumb" id="crumb"></div>
+    <button class="btn ghost" id="themeBtn" type="button">Thème : automatique</button>
+    <div class="progress" aria-hidden="true"><i id="progBar" style="width:0"></i></div>
+  </header>
+
+  <aside class="toc" id="toc" aria-label="Sommaire"></aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main class="main" id="view"></main>
+</div>
+
+<div id="store" hidden>
+
+  <!-- ============ BASES ============ -->
+  <section id="bases">
+    <p class="kicker">Démarrer</p>
+    <h2>Les bases : qu'est-ce qu'un conteneur ?</h2>
+    <p class="sub">Un conteneur est un <b>processus normal</b> de la machine, mais enfermé : il a sa propre vue des fichiers, du réseau et des autres processus (grâce aux <i>namespaces</i> du noyau Linux), et des limites de CPU et de mémoire (grâce aux <i>cgroups</i>). Il emporte avec lui tout ce dont l'application a besoin. Fini le « ça marche sur ma machine ».</p>
+
+    <div class="card">
+      <h3>Machine virtuelle ou conteneur ?</h3>
+      <div class="stacks" style="margin-top:10px">
+        <div class="stack">
+          <div class="apps"><div class="lay app">App A</div><div class="lay app">App B</div><div class="lay app">App C</div></div>
+          <div class="apps"><div class="lay os">OS invité</div><div class="lay os">OS invité</div><div class="lay os">OS invité</div></div>
+          <div class="lay hyp">Hyperviseur (VirtualBox, UTM, KVM…)</div>
+          <div class="lay hw">Machine physique</div>
+          <p class="file-note"><b>VM</b> : chaque application embarque un système complet avec son noyau. Démarre en minutes, pèse des Go.</p>
+        </div>
+        <div class="stack">
+          <div class="apps"><div class="lay app">App A</div><div class="lay app">App B</div><div class="lay app">App C</div></div>
+          <div class="apps"><div class="lay app" style="opacity:.75">libs</div><div class="lay app" style="opacity:.75">libs</div><div class="lay app" style="opacity:.75">libs</div></div>
+          <div class="lay eng">Docker Engine</div>
+          <div class="lay os">OS hôte Linux (un seul noyau partagé)</div>
+          <div class="lay hw">Machine physique ou VM</div>
+          <p class="file-note"><b>Conteneur</b> : les applications partagent le noyau de l'hôte. Démarre en une seconde, pèse des Mo.</p>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:12px"><b>Sur Mac ou Windows</b>, il n'y a pas de noyau Linux. Docker Desktop (ou une VM Multipass/UTM comme dans ce cours) fait tourner une petite VM Linux, et les conteneurs vivent dedans. C'est pour ça qu'il faut parfois relayer les ports du Mac vers la VM (voir <a href="#socat">Ports, NAT &amp; socat</a>).</div>
+    </div>
+
+    <h3 style="margin-top:22px">Le vocabulaire, avec l'analogie de l'immeuble</h3>
+    <div class="vocab">
+      <div class="card"><b>Image</b><p>Modèle figé en lecture seule : système de fichiers + commande de démarrage.</p><span class="an">Le plan d'un appartement.</span></div>
+      <div class="card"><b>Conteneur</b><p>Une instance qui tourne à partir d'une image, avec une couche modifiable au-dessus.</p><span class="an">Un appartement construit et habité.</span></div>
+      <div class="card"><b>Dockerfile</b><p>La recette texte qui décrit comment construire une image.</p><span class="an">Le cahier des charges de l'architecte.</span></div>
+      <div class="card"><b>Registry</b><p>Le dépôt où l'on stocke et partage des images (Docker Hub, GHCR…).</p><span class="an">La bibliothèque de plans.</span></div>
+      <div class="card"><b>Tag</b><p>La version d'une image : <code>nginx:alpine</code>, <code>nginx:1.27</code>. Sans tag : <code>latest</code>.</p><span class="an">L'édition du plan.</span></div>
+      <div class="card"><b>Volume</b><p>Un stockage qui survit au conteneur, ou un dossier de l'hôte monté dedans.</p><span class="an">Une cave louée à part.</span></div>
+      <div class="card"><b>Réseau</b><p>Relie des conteneurs entre eux. Un réseau perso fournit un DNS par nom.</p><span class="an">L'immeuble, avec ou sans annuaire.</span></div>
+      <div class="card"><b>Compose</b><p>Un fichier YAML qui décrit plusieurs conteneurs et les lance ensemble.</p><span class="an">Le plan de tout le quartier.</span></div>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <h3>Qui fait quoi quand tu tapes une commande ?</h3>
+      <div class="archi" style="margin-top:10px">
+        <div class="hop mac"><b>docker (CLI)</b><span>ton terminal</span></div><span class="hop-arrow">→</span>
+        <div class="hop socat"><b>API</b><span>/var/run/docker.sock</span></div><span class="hop-arrow">→</span>
+        <div class="hop lb"><b>dockerd</b><span>le daemon</span></div><span class="hop-arrow">→</span>
+        <div class="hop vm"><b>containerd + runc</b><span>créent le processus isolé</span></div><span class="hop-arrow">↔</span>
+        <div class="hop wk"><b>Registry</b><span>Docker Hub : pull / push</span></div>
+      </div>
+      <p class="file-note">La commande <code>docker</code> n'est qu'un client : elle parle au daemon par un socket. D'où l'erreur « permission denied … docker.sock » quand on oublie <code>sudo</code> ou le groupe <code>docker</code>.</p>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>Ce qui se passe pendant un <code>docker run</code></h3>
+      <pre class="term" style="margin-top:8px"><span class="p">$</span> docker run -d --name web -p 8080:80 -v $(pwd)/site:/usr/share/nginx/html nginx:alpine</pre>
+      <div class="stepbar" id="runBar"></div>
+      <div class="life-explain" id="runExplain" style="min-height:120px"></div>
+      <div class="stepper-nav"><button class="btn" id="runPrev" type="button">← Précédent</button><button class="btn primary" id="runNext" type="button">Étape suivante →</button><span class="prog" id="runProg"></span></div>
+    </div>
+  </section>
+
+  <!-- ============ IMAGES ============ -->
+  <section id="images">
+    <p class="kicker">Démarrer</p>
+    <h2>Images, couches et Dockerfile</h2>
+    <p class="sub">Une image est une pile de <b>couches</b> en lecture seule. Chaque instruction du Dockerfile qui modifie des fichiers (<code>RUN</code>, <code>COPY</code>, <code>ADD</code>) ajoute une couche. Docker garde chaque couche en cache : si rien n'a changé, il la réutilise au lieu de la refaire. Clique sur une ligne, puis simule une modification.</p>
+    <div class="life-grid card">
+      <div>
+        <div class="df" id="df"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" type="button" id="dfFirst">1er build</button>
+          <button class="btn" type="button" id="dfHtml">Je modifie site/index.html</button>
+          <button class="btn" type="button" id="dfConf">Je modifie nginx.conf</button>
+          <button class="btn" type="button" id="dfAgain">Rebuild sans rien changer</button>
+        </div>
+      </div>
+      <div>
+        <div class="life-explain" id="dfExplain" style="margin-top:0"></div>
+        <pre class="term" id="dfOut" style="margin-top:10px"></pre>
+      </div>
+    </div>
+    <p class="file-note"><b>Règle d'or du cache :</b> dès qu'une couche change, toutes celles du dessous sont refaites. On met donc ce qui change rarement (installation de paquets) en haut, et ce qui change souvent (ton code) en bas.</p>
+
+    <div class="grid3" style="margin-top:16px">
+      <div class="card mini">
+        <h3>Construire et partager</h3>
+        <pre class="term"><span class="p">$</span> docker build -t mon-site:1.0 .
+<span class="p">$</span> docker image ls
+<span class="p">$</span> docker image history mon-site:1.0
+<span class="p">$</span> docker tag mon-site:1.0 pseudo/mon-site:1.0
+<span class="p">$</span> docker login
+<span class="p">$</span> docker push pseudo/mon-site:1.0</pre>
+        <p class="file-note">Nom complet d'une image : <code>registry/compte/nom:tag</code>. Sans registry, c'est Docker Hub ; sans compte, c'est une image officielle (<code>library/nginx</code>).</p>
+      </div>
+      <div class="card mini">
+        <h3>CMD, ENTRYPOINT, EXPOSE</h3>
+        <ul>
+          <li><code>CMD</code> : la commande par défaut. Remplacée si tu en donnes une après l'image (<code>docker run nginx:alpine nginx -t</code>).</li>
+          <li><code>ENTRYPOINT</code> : le programme fixe ; <code>CMD</code> devient alors ses arguments par défaut.</li>
+          <li><code>EXPOSE 80</code> : simple documentation. Ça ne publie <b>rien</b> : seul <code>-p</code> ouvre un port sur l'hôte.</li>
+          <li>Le processus lancé doit rester au <b>premier plan</b>, sinon le conteneur s'arrête (d'où <code>daemon off;</code> pour nginx).</li>
+        </ul>
+      </div>
+      <div class="card mini">
+        <h3>Bonnes pratiques</h3>
+        <ul>
+          <li>Images légères : <code>alpine</code>, <code>slim</code>, ou <i>multi-stage</i> (on compile dans une image, on copie juste le résultat dans une autre).</li>
+          <li>Un <code>.dockerignore</code> (comme .gitignore) pour ne pas envoyer <code>.git</code> ou <code>node_modules</code>.</li>
+          <li>Fixer les versions (<code>nginx:1.27-alpine</code>) plutôt que <code>latest</code>.</li>
+          <li>Jamais de mot de passe dans l'image : il reste lisible dans les couches.</li>
+          <li><code>USER</code> non-root quand c'est possible.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout"><b>Mac Apple Silicon (M1/M2/M3).</b> Ton Mac est en <code>arm64</code>, beaucoup de serveurs en <code>amd64</code>. Une image construite pour la mauvaise architecture donne « exec format error ». Pour cibler un serveur : <code>docker buildx build --platform linux/amd64 -t mon-site:1.0 .</code></div>
+  </section>
+
+<!-- ============ CYCLE DE VIE ============ -->
+  <section id="cycle">
+    <p class="kicker">Démarrer</p>
+    <h2>Le cycle de vie d'un conteneur</h2>
+    <p class="sub">Le TP utilise <code>start</code>, <code>restart</code>, <code>stop</code>, <code>rm -f</code>. Teste-les ici sur un conteneur <code>web-server</code> : le simulateur répond comme le vrai Docker, y compris quand la commande est refusée.</p>
+    <div class="card life-grid">
+      <div>
+        <div class="states" id="states">
+          <span class="state" data-s="none">n'existe pas</span><span class="arrow">→</span>
+          <span class="state" data-s="created">Created</span><span class="arrow">→</span>
+          <span class="state" data-s="running">Up (running)</span><span class="arrow">⇄</span>
+          <span class="state" data-s="paused">Paused</span>
+          <span class="state" data-s="exited">Exited</span>
+        </div>
+        <div class="life-btns" id="lifeBtns"></div>
+        <div class="life-explain" id="lifeExplain">Commence par <code>docker run -d</code> (création + démarrage en une fois) ou par <code>docker create</code>.</div>
+      </div>
+      <div class="life-out">
+        <pre class="term" id="lifeTerm"></pre>
+      </div>
+    </div>
+  </section>
+
+<!-- ============ VOLUMES ============ -->
+  <section id="volumes">
+    <p class="kicker">Stocker &amp; connecter</p>
+    <h2>Les volumes : monter un fichier ou un dossier</h2>
+    <p class="sub">L'option <code>-v chemin_sur_la_VM:chemin_dans_le_conteneur</code> fait apparaître un fichier ou un dossier de ta VM à l'intérieur du conteneur. Le conteneur voit les fichiers de la VM, il n'en a pas une copie. Le TP utilise les deux formes.</p>
+    <div class="two">
+      <div class="card">
+        <span class="pill info">Dossier</span>
+        <h3 style="margin-top:8px">Les workers</h3>
+        <pre class="term">-v $(pwd)/worker-1:/usr/share/nginx/html</pre>
+        <ul>
+          <li>Tout le dossier <code>html/</code> de nginx est <b>remplacé</b> par ton dossier <code>worker-1/</code>. La page par défaut de nginx disparaît, ton <code>index.html</code> prend sa place.</li>
+          <li>Tu modifies <code>worker-1/index.html</code> avec nano ? Le changement est visible tout de suite, sans redémarrer.</li>
+          <li>Tu peux ajouter d'autres fichiers (<code>style.css</code>, images) dans le dossier.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="pill info">Fichier</span>
+        <h3 style="margin-top:8px">Le load balancer</h3>
+        <pre class="term">-v $(pwd)/lb/lb.conf:/etc/nginx/conf.d/default.conf</pre>
+        <ul>
+          <li>Un seul fichier est remplacé : le reste de <code>/etc/nginx/</code> reste celui de l'image.</li>
+          <li>nginx lit sa config <b>au démarrage</b>. Après une modification : <code>docker exec nginx-lb nginx -t</code> puis <code>docker exec nginx-lb nginx -s reload</code>.</li>
+          <li>Pense à utiliser <code>$(pwd)</code> : Docker exige un chemin <b>absolu</b> pour la source.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      <b>Piège à connaître.</b> Avec un montage de <i>fichier</i>, certains éditeurs (vim, VS Code) enregistrent en créant un nouveau fichier au lieu de modifier l'ancien. Le conteneur reste alors bloqué sur l'ancienne version. Si ta config ne change pas après une modification, fais <code>docker restart nginx-lb</code>, ou monte le dossier <code>lb/</code> entier. Ajoute <code>:ro</code> à la fin (<code>...default.conf:ro</code>) pour que le conteneur ne puisse que lire le fichier.
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Bind mount ou volume nommé ?</h3>
+      <p style="font-size:14px">Ce que tu as fait s'appelle un <b>bind mount</b> : tu choisis un chemin sur la VM. Il existe aussi les <b>volumes nommés</b>, gérés par Docker, utiles pour les données d'une base de données qui doivent survivre à <code>docker rm</code> :</p>
+      <pre class="term"><span class="p">$</span> docker volume create donnees
+<span class="p">$</span> docker run -d --name db -v donnees:/var/lib/postgresql/data postgres:16
+<span class="p">$</span> docker volume ls          <span class="c"># le volume reste après docker rm -f db</span></pre>
+    </div>
+  </section>
+
+<!-- ============ RÉSEAUX ============ -->
+  <section id="reseaux">
+    <p class="kicker">Stocker &amp; connecter</p>
+    <h2>Les réseaux Docker, version immeuble</h2>
+    <p class="sub">C'est ici que le TP a bloqué : sur le bridge par défaut, <code>ping worker-1</code> ne marchait pas, alors que <code>ping 172.17.0.3</code> marchait. Chaque conteneur est un appartement. Le type de réseau décide de l'immeuble.</p>
+    <div class="tabs" role="tablist" id="netTabs"></div>
+    <div class="card net-grid" id="netPanel"></div>
+  </section>
+
+<!-- ============ SOCAT + NAT ============ -->
+  <section id="socat">
+    <p class="kicker">Stocker &amp; connecter</p>
+    <h2>Du Mac aux workers : socat et la traduction de ports (NAT)</h2>
+    <p class="sub">Ton Ubuntu « master » tourne dans une VM sur ton Mac. Pour que <code>http://localhost:8080</code> dans le navigateur du Mac arrive jusqu'à un worker, la requête change <b>trois fois</b> d'adresse ou de port. Clique sur chaque étape pour voir qui fait la traduction et comment.</p>
+
+    <div class="card">
+      <div class="zone">Trajet d'une requête : Mac → VM → conteneurs</div>
+      <div class="chain" id="chain">
+        <button type="button" class="hop mac" data-h="0"><b>Navigateur</b><span>localhost:8080</span></button>
+        <span class="hop-arrow">→</span>
+        <button type="button" class="hop socat" data-h="1"><b>socat</b><span>écoute :8080 → VM:8080</span></button>
+        <span class="hop-arrow">→</span>
+        <button type="button" class="hop vm" data-h="2"><b>VM master</b><span>192.168.64.x:8080</span></button>
+        <span class="hop-arrow">→</span>
+        <button type="button" class="hop lb" data-h="3"><b>NAT Docker (-p)</b><span>:8080 → 172.18.0.4:80</span></button>
+        <span class="hop-arrow">→</span>
+        <button type="button" class="hop lb" data-h="4"><b>nginx-lb</b><span>proxy_pass → worker:80</span></button>
+        <span class="hop-arrow">→</span>
+        <button type="button" class="hop wk" data-h="5"><b>worker-1 / 2</b><span>172.18.0.2 / .3 :80</span></button>
+      </div>
+      <div class="life-explain" id="hopExplain" style="min-height:96px"></div>
+    </div>
+
+    <div class="two" style="margin-top:14px">
+      <div class="card">
+        <span class="pill info">Relais</span>
+        <h3 style="margin-top:8px">socat : un coursier entre deux adresses</h3>
+        <div class="analogy">Ta maison (le Mac) n'est pas l'immeuble (la VM). socat est un <b>coursier posté devant ta porte 8080</b> : chaque colis qui arrive, il le reprend et le livre lui-même à la porte 8080 de l'immeuble, puis te rapporte la réponse.</div>
+        <p style="font-size:14px">socat (« SOcket CAT ») relie deux flux et copie les données dans les deux sens. Un flux peut être un port TCP ou UDP, un fichier, le clavier… Ici on relie un port TCP du Mac à un port TCP de la VM.</p>
+        <pre class="term"><span class="c"># 1. installer (une fois)</span>
+<span class="p">$</span> brew install socat
+
+<span class="c"># 2. trouver l'IP de la VM (Multipass, ou « ip -4 addr » dans la VM)</span>
+<span class="p">$</span> multipass list
+
+<span class="c"># 3. lancer le relais (laisser le terminal ouvert)</span>
+<span class="p">$</span> socat TCP-LISTEN:8080,bind=127.0.0.1,fork,reuseaddr TCP:192.168.64.5:8080
+
+<span class="c"># 4. dans un autre onglet du Mac</span>
+<span class="p">$</span> curl localhost:8080</pre>
+        <table class="opts" style="margin-top:10px"><tbody>
+          <tr><td>TCP-LISTEN:8080</td><td>1re adresse : écoute sur le port 8080 du Mac.</td></tr>
+          <tr><td>bind=127.0.0.1</td><td>Écoute seulement pour le Mac lui-même. Sans ça, n'importe qui sur ton Wi-Fi peut joindre ta VM par ton Mac.</td></tr>
+          <tr><td>fork</td><td>Un sous-processus par connexion. Sans <code>fork</code>, socat sert une seule connexion puis s'arrête : la page charge mal et le 2e curl échoue.</td></tr>
+          <tr><td>reuseaddr</td><td>Permet de relancer socat tout de suite après un Ctrl+C sans « Address already in use ».</td></tr>
+          <tr><td>TCP:192.168.64.5:8080</td><td>2e adresse : où livrer. Remplace par l'IP de <b>ta</b> VM.</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <span class="pill info">NAT</span>
+        <h3 style="margin-top:8px">Le -p 8080:80 de Docker, c'est du NAT</h3>
+        <div class="analogy">La <b>réception de l'immeuble</b> reçoit une lettre adressée « porte 8080 ». Elle barre l'adresse, écrit « appartement 172.18.0.4, porte 80 » et la fait monter. Elle note l'échange pour réécrire la réponse dans l'autre sens.</div>
+        <p style="font-size:14px">NAT (Network Address Translation) veut dire réécrire l'adresse ou le port dans l'en-tête des paquets. Avec <code>-p 8080:80</code>, Docker ajoute une règle <b>DNAT</b> (on change la destination) dans le pare-feu de la VM (iptables). Le noyau garde la trace de chaque connexion (conntrack) pour remettre l'adresse d'origine sur la réponse.</p>
+        <pre class="term"><span class="c"># voir la règle créée par Docker (dans la VM)</span>
+<span class="p">$</span> sudo iptables -t nat -L DOCKER -n
+<span class="g">DNAT  tcp  --  0.0.0.0/0  0.0.0.0/0  tcp dpt:8080 to:172.18.0.4:80</span>
+
+<span class="c"># ou plus simple</span>
+<span class="p">$</span> sudo docker port nginx-lb
+<span class="g">80/tcp -> 0.0.0.0:8080</span></pre>
+        <p style="font-size:14px;margin-top:10px">Dans l'autre sens, quand un conteneur va sur Internet (<code>apk add</code>, <code>ping 8.8.8.8</code>), Docker fait du <b>SNAT / MASQUERADE</b> : il remplace l'IP source 172.18.0.x par celle de la VM, sinon la réponse ne saurait pas revenir.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>socat, NAT, proxy : quelle différence ?</h3>
+      <div class="cheat-wrap">
+      <table class="cheat" style="min-width:600px">
+        <thead><tr><th>Étape</th><th>Méthode</th><th>Connexions TCP</th><th>Qui l'autre côté voit comme client</th></tr></thead>
+        <tbody>
+          <tr><td>Mac → VM</td><td>socat (relais)</td><td>2 : navigateur→socat, puis socat→VM</td><td>l'IP du Mac côté VM (ex. 192.168.64.1)</td></tr>
+          <tr><td>VM → nginx-lb</td><td>NAT iptables (-p)</td><td>1 seule, dont on réécrit l'en-tête</td><td>l'IP d'origine est conservée</td></tr>
+          <tr><td>nginx-lb → worker</td><td>reverse proxy nginx</td><td>2 : client→LB, puis LB→worker</td><td>l'IP du LB (d'où <code>X-Real-IP</code>)</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="file-note">Un relais ou un proxy ouvre une nouvelle connexion et peut lire le contenu (nginx lit l'URL pour choisir). Le NAT ne fait que réécrire des adresses dans les paquets, sans rien comprendre au HTTP.</p>
+    </div>
+
+    <div class="errs" style="margin-top:14px">
+      <details class="err" open><summary>socat ne marche qu'une fois</summary><p><b>Pourquoi :</b> l'option <code>fork</code> manque, socat s'arrête après la première connexion.</p><p><span class="fix">Correction :</span> ajouter <code>,fork</code> après <code>TCP-LISTEN:8080</code>.</p></details>
+      <details class="err" open><summary>Address already in use</summary><div class="msg">E bind(5, {AF=2 127.0.0.1:8080}, 16): Address already in use</div><p><b>Pourquoi :</b> un ancien socat (ou une autre appli) occupe déjà le port 8080 du Mac.</p><p><span class="fix">Correction :</span> <code>lsof -nP -iTCP:8080 -sTCP:LISTEN</code> pour trouver le PID, puis <code>kill PID</code>. Ou écouter sur un autre port : <code>TCP-LISTEN:9090</code>.</p></details>
+      <details class="err"><summary>Connection refused côté VM</summary><div class="msg">E connect(…, 192.168.64.5:8080): Connection refused</div><p><b>Pourquoi :</b> socat arrive bien à la VM, mais rien n'écoute sur 8080 : nginx-lb est arrêté, ou lancé sans <code>-p 8080:80</code>.</p><p><span class="fix">Correction :</span> dans la VM, <code>sudo docker ps</code> puis <code>curl localhost:8080</code>. Si ça marche dans la VM, le problème est côté socat.</p></details>
+      <details class="err"><summary>Ça marchait hier, plus aujourd'hui</summary><p><b>Pourquoi :</b> l'IP de la VM a changé au redémarrage (DHCP), et socat livre à l'ancienne adresse. Autre cas : tu as fermé le terminal où tournait socat.</p><p><span class="fix">Correction :</span> revérifier avec <code>multipass list</code> et relancer socat avec la nouvelle IP.</p></details>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>Les autres façons d'aller du Mac à la VM</h3>
+      <ul style="margin:6px 0 0;padding-left:18px;font-size:14px">
+        <li><b>Sans rien</b> : si la VM a une IP joignable depuis le Mac (cas de Multipass), <code>http://192.168.64.5:8080</code> marche directement. socat sert surtout à garder <code>localhost</code>.</li>
+        <li><b>Port forwarding de l'hyperviseur</b> : dans VirtualBox ou UTM en mode NAT, la VM n'est pas joignable directement. On ajoute une règle « hôte 8080 → invité 8080 » dans les réglages réseau de la VM. C'est exactement du NAT, comme le <code>-p</code> de Docker, un étage plus haut.</li>
+        <li><b>Tunnel SSH</b> : <code>ssh -L 8080:localhost:8080 ubuntu@192.168.64.5</code> fait le même travail que socat, chiffré, tant que la session SSH est ouverte.</li>
+      </ul>
+      <p class="file-note">Je suppose ici une VM Multipass avec une IP en 192.168.64.x. Remplace par l'IP réelle de ta VM.</p>
+    </div>
+  </section>
+
+<!-- ============ SIMULATEUR ============ -->
+  <section id="sim" class="sim">
+    <p class="kicker">Cas pratique</p>
+    <h2>Cas pratique : un load balancer nginx</h2>
+    <p class="sub">Depuis ton Mac, <code>socat</code> fait suivre <code>localhost:8080</code> vers la VM (voir <a href="#socat">Ports, NAT &amp; socat</a>). La requête arrive sur le port 8080 de la VM, Docker le redirige vers le port 80 du conteneur <code>nginx-lb</code>, qui choisit un worker dans son bloc <code>upstream backend</code>. Envoie des requêtes et change d'algorithme pour voir la différence.</p>
+    <div class="sim-grid">
+      <div class="card diagram">
+        <svg id="arch" viewBox="0 0 900 360" role="img" aria-label="Schéma : client, port 8080 de la VM, conteneur nginx-lb, puis worker-1 et worker-2 sur le réseau net-lb">
+          <!-- VM -->
+          <rect x="196" y="12" width="694" height="336" rx="16" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="214" y="36" font-size="13" font-weight="600" fill="var(--ink-soft)">VM ubuntu@master · hôte Docker</text>
+          <!-- net-lb -->
+          <rect x="300" y="50" width="575" height="284" rx="14" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="7 5"/>
+          <text x="318" y="73" font-size="12.5" fill="var(--accent)" class="mono" font-weight="600">réseau net-lb (bridge perso + DNS)</text>
+          <!-- client -->
+          <rect x="14" y="146" width="150" height="68" rx="10" fill="var(--surface)" stroke="var(--ink-soft)" stroke-width="1.5"/>
+          <text x="89" y="172" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">Mac : navigateur</text>
+          <text x="89" y="194" font-size="12" text-anchor="middle" fill="var(--ink-soft)" class="mono">via socat → VM</text>
+          <!-- port -->
+          <rect x="176" y="162" width="44" height="36" rx="7" fill="var(--accent)"/>
+          <text x="198" y="185" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" class="mono">8080</text>
+          <text x="198" y="222" font-size="11" text-anchor="middle" fill="var(--ink-soft)" class="mono">-p 8080:80</text>
+          <!-- links -->
+          <path d="M164 180 H176" stroke="var(--ink-soft)" stroke-width="2"/>
+          <path d="M220 180 H340" stroke="var(--accent)" stroke-width="2" class="flow"/>
+          <path id="l1" d="M500 180 H580 V105 H660" fill="none" stroke="var(--w1)" stroke-width="2" class="flow"/>
+          <path id="l2" d="M500 180 H580 V255 H660" fill="none" stroke="var(--w2)" stroke-width="2" class="flow"/>
+          <!-- LB -->
+          <g>
+            <rect class="box" x="340" y="136" width="160" height="88" rx="12" fill="var(--lb-soft)" stroke="var(--lb)" stroke-width="2"/>
+            <text x="420" y="163" font-size="15" font-weight="700" text-anchor="middle" fill="var(--lb)">nginx-lb</text>
+            <text x="420" y="183" font-size="11.5" text-anchor="middle" fill="var(--ink-soft)" class="mono">écoute :80</text>
+            <text x="420" y="203" font-size="11.5" text-anchor="middle" fill="var(--ink-soft)" class="mono">proxy_pass backend</text>
+          </g>
+          <!-- W1 -->
+          <g id="n1">
+            <rect class="box" x="660" y="68" width="190" height="74" rx="12" fill="var(--w1-soft)" stroke="var(--w1)" stroke-width="2"/>
+            <text x="755" y="94" font-size="15" font-weight="700" text-anchor="middle" fill="var(--w1)">worker-1</text>
+            <text x="755" y="113" font-size="11" text-anchor="middle" fill="var(--ink-soft)" class="mono">./worker-1 → html/</text>
+            <text id="a1" x="755" y="131" font-size="11" text-anchor="middle" fill="var(--ink-soft)" class="mono">actives : 0</text>
+            <text class="downtag" x="755" y="60" font-size="12" font-weight="700" text-anchor="middle" fill="var(--err)">ARRÊTÉ</text>
+          </g>
+          <!-- W2 -->
+          <g id="n2">
+            <rect class="box" x="660" y="218" width="190" height="74" rx="12" fill="var(--w2-soft)" stroke="var(--w2)" stroke-width="2"/>
+            <text x="755" y="244" font-size="15" font-weight="700" text-anchor="middle" fill="var(--w2)">worker-2</text>
+            <text x="755" y="263" font-size="11" text-anchor="middle" fill="var(--ink-soft)" class="mono">./worker-2 → html/</text>
+            <text id="a2" x="755" y="281" font-size="11" text-anchor="middle" fill="var(--ink-soft)" class="mono">actives : 0</text>
+            <text class="downtag" x="755" y="310" font-size="12" font-weight="700" text-anchor="middle" fill="var(--err)">ARRÊTÉ</text>
+          </g>
+          <text x="312" y="322" font-size="11" fill="var(--ink-soft)" class="mono">Les workers n'ont pas de -p : on ne les joint que via le LB.</text>
+          <g id="packets"></g>
+        </svg>
+      </div>
+      <div class="sim-side">
+        <div class="card ctrl">
+          <label for="algo">Algorithme du bloc upstream</label>
+          <select id="algo">
+            <option value="rr">round-robin (par défaut)</option>
+            <option value="weight">weight (3 pour 1)</option>
+            <option value="least">least_conn</option>
+            <option value="iphash">ip_hash</option>
+            <option value="random">random two least_conn</option>
+            <option value="backup">backup (worker-2 en secours)</option>
+          </select>
+          <div class="algo-note" id="algoNote" style="margin-top:10px"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn primary" id="send1" type="button">curl × 1</button>
+            <button class="btn" id="send10" type="button">curl × 10</button>
+            <button class="btn" id="reset" type="button">Remettre à zéro</button>
+          </div>
+          <div class="toggles" style="margin-top:12px">
+            <label><input type="checkbox" id="down1"> Arrêter worker-1 (<code>docker stop</code>)</label>
+            <label><input type="checkbox" id="down2"> Arrêter worker-2</label>
+            <label><input type="checkbox" id="slow2"> worker-2 répond lentement</label>
+          </div>
+        </div>
+        <div class="counts">
+          <div class="count w1"><b id="c1">0</b><span>réponses worker-1</span></div>
+          <div class="count w2"><b id="c2">0</b><span>réponses worker-2</span></div>
+        </div>
+        <div class="log" id="log" aria-live="polite"><div class="lc">$ curl localhost:8080   ← clique sur « curl × 1 »</div></div>
+      </div>
+    </div>
+  </section>
+
+<!-- ============ FICHIERS ============ -->
+  <section id="fichiers">
+    <p class="kicker">Cas pratique</p>
+    <h2>Docker Compose et les fichiers du TP</h2>
+    <p class="sub">Les trois premiers onglets sont les fichiers créés avec nano pendant le TP. Le quatrième remplace toutes les commandes <code>docker network create</code> et <code>docker run</code> du TP par un seul fichier.</p>
+    <div class="tabs" role="tablist" id="fileTabs"></div>
+    <div class="card" id="filePanel"></div>
+    <div class="card" style="margin-top:14px">
+      <h3>De docker run à docker compose</h3>
+      <p style="font-size:14px">Compose décrit dans un fichier ce que tu tapais en options. Chaque service devient un conteneur, et le nom du service sert de nom DNS sur le réseau créé par Compose.</p>
+      <div class="cheat-wrap"><table class="cheat" style="min-width:520px">
+        <thead><tr><th>Option docker run</th><th>Clé compose</th></tr></thead>
+        <tbody>
+          <tr><td>--name worker-1</td><td><code>services: worker-1:</code> (nom du service)</td></tr>
+          <tr><td>nginx:alpine</td><td><code>image: nginx:alpine</code> (ou <code>build: .</code> pour un Dockerfile)</td></tr>
+          <tr><td>-p 8080:80</td><td><code>ports: ["8080:80"]</code></td></tr>
+          <tr><td>-v $(pwd)/x:/y</td><td><code>volumes: ["./x:/y"]</code></td></tr>
+          <tr><td>--network net-lb</td><td><code>networks: [net-lb]</code> (facultatif : un réseau par défaut est créé)</td></tr>
+          <tr><td>-e VAR=1</td><td><code>environment: {VAR: "1"}</code></td></tr>
+          <tr><td>--restart unless-stopped</td><td><code>restart: unless-stopped</code></td></tr>
+          <tr><td>ordre de lancement</td><td><code>depends_on: [worker-1, worker-2]</code></td></tr>
+        </tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ============ MÉTHODE ============ -->
+  <section id="debug">
+    <p class="kicker">Enquêter &amp; dépanner</p>
+    <h2>Méthode d'investigation : de l'extérieur vers l'intérieur</h2>
+    <p class="sub">Quand « ça ne marche pas », on ne devine pas : on vérifie une couche à la fois. Est-ce que le conteneur existe ? Tourne-t-il ? Le service répond-il dedans ? Depuis l'hôte ? Depuis un autre conteneur ? Réponds aux questions, l'arbre te donne les commandes à taper.</p>
+    <div class="card">
+      <div class="tree-crumbs" id="treeCrumbs"></div>
+      <div id="treeBody"></div>
+    </div>
+    <div class="grid3" style="margin-top:14px">
+      <div class="card mini"><p class="kicker">Réflexe 1</p><h3>Regarder l'état</h3><p><code>docker ps -a</code> : la colonne STATUS dit tout de suite si le conteneur tourne, redémarre en boucle ou est mort (et avec quel code).</p></div>
+      <div class="card mini"><p class="kicker">Réflexe 2</p><h3>Lire les logs</h3><p><code>docker logs --tail 50 nom</code> : 9 fois sur 10, la cause est écrite en clair (<code>[emerg]</code>, <code>Error</code>, <code>permission denied</code>).</p></div>
+      <div class="card mini"><p class="kicker">Réflexe 3</p><h3>Tester de proche en proche</h3><p>Dans le conteneur, puis depuis un autre conteneur, puis depuis l'hôte, puis depuis ton Mac. Le premier maillon qui casse est le coupable.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ LOGS ============ -->
+  <section id="logs">
+    <p class="kicker">Enquêter &amp; dépanner</p>
+    <h2>Lire les logs</h2>
+    <p class="sub">Docker enregistre tout ce que le processus principal écrit sur sa <b>sortie standard</b> (stdout) et sa <b>sortie d'erreur</b> (stderr). L'image nginx relie ses fichiers <code>access.log</code> à stdout et <code>error.log</code> à stderr : c'est pour ça que <code>docker logs</code> affiche les requêtes et les erreurs de nginx. Une application qui écrit dans un fichier à elle n'apparaît pas dans <code>docker logs</code>.</p>
+    <div class="two">
+      <div class="card mini">
+        <h3>Les options utiles</h3>
+        <table class="opts"><tbody>
+          <tr><td>docker logs nginx-lb</td><td>Tout depuis la création.</td></tr>
+          <tr><td>-f</td><td>Suivre en direct (Ctrl+C pour sortir). Lance des <code>curl</code> dans un autre terminal et regarde-les arriver.</td></tr>
+          <tr><td>--tail 50</td><td>Seulement les 50 dernières lignes.</td></tr>
+          <tr><td>--since 10m</td><td>Depuis 10 minutes (ou <code>2026-12-03T11:00</code>).</td></tr>
+          <tr><td>-t</td><td>Ajoute l'horodatage Docker devant chaque ligne.</td></tr>
+          <tr><td>2&gt;&amp;1 | grep</td><td>Les erreurs sortent sur stderr : sans <code>2&gt;&amp;1</code>, <code>grep</code> ne les voit pas.</td></tr>
+        </tbody></table>
+        <pre class="term" style="margin-top:10px"><span class="p">$</span> docker logs -f --tail 20 nginx-lb
+<span class="p">$</span> docker logs nginx-lb 2&gt;&amp;1 | grep -E "emerg|error"
+<span class="p">$</span> docker compose logs -f nginx-lb</pre>
+      </div>
+      <div class="card mini">
+        <h3>Niveaux d'erreur nginx</h3>
+        <p>Du plus grave au moins grave : <code>[emerg]</code> (nginx refuse de démarrer), <code>[alert]</code>, <code>[crit]</code>, <code>[error]</code> (une requête a échoué, par exemple worker injoignable), <code>[warn]</code>, <code>[notice]</code> (simple information au démarrage).</p>
+        <pre class="term"><span class="e">[emerg] 1#1: host not found in upstream "worker-1:80"</span>
+<span class="y">[error] 29#29: *7 connect() failed (113: Host is
+unreachable) while connecting to upstream,
+upstream: "http://172.18.0.3:80/"</span>
+<span class="c">[notice] 1#1: start worker processes</span></pre>
+        <p class="file-note">Le <code>[error]</code> ci-dessus est ce qu'on voit dans les logs du LB quand on arrête worker-2 : nginx le signale, puis bascule sur worker-1.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>Décoder une ligne d'access.log</h3>
+      <p style="font-size:14px;color:var(--ink-soft)">Une ligne lue dans <code>docker logs worker-1</code>. Clique sur chaque morceau.</p>
+      <div class="logline" id="logline"></div>
+      <div class="life-explain" id="logExplain"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>Codes HTTP à reconnaître</h3>
+      <div class="codes" id="httpCodes"></div>
+    </div>
+
+    <div class="callout"><b>Les logs ont deux pièges.</b> Ils disparaissent avec <code>docker rm</code> : lis-les avant de supprimer un conteneur qui a planté. Et par défaut ils grossissent sans limite dans <code>/var/lib/docker/containers/&lt;id&gt;/&lt;id&gt;-json.log</code> (chemin exact : <code>docker inspect -f '{{.LogPath}}' nginx-lb</code>). Pour limiter : <code>--log-opt max-size=10m --log-opt max-file=3</code>.</div>
+  </section>
+
+  <!-- ============ INSPECT & EXEC ============ -->
+  <section id="inspect">
+    <p class="kicker">Enquêter &amp; dépanner</p>
+    <h2>docker inspect et docker exec</h2>
+    <p class="sub"><code>docker inspect</code> renvoie toute la configuration et l'état d'un conteneur en JSON. Avec <code>-f</code> (format), on extrait juste la valeur voulue. Clique sur une valeur verte : la commande exacte pour l'obtenir s'affiche.</p>
+    <div class="life-grid card">
+      <div><div class="json" id="json"></div></div>
+      <div>
+        <div class="life-explain" id="jsonExplain" style="margin-top:0"></div>
+        <pre class="term" id="jsonCmd" style="margin-top:10px"></pre>
+        <p class="file-note">Avec <code>jq</code> installé, c'est souvent plus lisible : <code>docker inspect nginx-lb | jq '.[0].State'</code>. <code>docker inspect</code> marche aussi sur une image, un réseau ou un volume.</p>
+      </div>
+    </div>
+
+    <div class="two" style="margin-top:14px">
+      <div class="card mini">
+        <h3>Entrer dans un conteneur qui tourne</h3>
+        <pre class="term"><span class="p">$</span> docker exec -it nginx-lb sh          <span class="c"># shell (alpine : sh, pas bash)</span>
+<span class="p">$</span> docker exec nginx-lb env              <span class="c"># variables d'environnement</span>
+<span class="p">$</span> docker exec nginx-lb ps aux           <span class="c"># processus dedans</span>
+<span class="p">$</span> docker exec -u root nginx-lb id       <span class="c"># en tant que root</span>
+<span class="p">$</span> docker cp nginx-lb:/etc/nginx/nginx.conf .   <span class="c"># copier un fichier</span>
+<span class="p">$</span> docker diff nginx-lb                  <span class="c"># fichiers modifiés (A/C/D)</span></pre>
+        <p class="file-note">Les images alpine sont minimalistes : <code>wget</code>, <code>ping</code>, <code>nslookup</code>, <code>netstat</code> (BusyBox) sont là, mais pas forcément <code>curl</code> ou <code>dig</code>. Pour dépanner : <code>docker exec nginx-lb apk add --no-cache curl bind-tools</code>. Ces ajouts disparaissent quand on recrée le conteneur.</p>
+      </div>
+      <div class="card mini">
+        <h3>Un conteneur de dépannage</h3>
+        <p>Plutôt que d'installer des outils dans ton conteneur, lance à côté un conteneur plein d'outils réseau qui <b>partage son réseau</b> :</p>
+        <pre class="term"><span class="p">$</span> docker run --rm -it --network container:nginx-lb nicolaka/netshoot
+<span class="c"># tu es « dans » le réseau de nginx-lb, avec curl, dig, tcpdump, ss…</span>
+<span class="p">#</span> dig worker-1
+<span class="p">#</span> curl -v http://worker-2
+<span class="p">#</span> tcpdump -i eth0 port 80</pre>
+        <h3 style="margin-top:12px">Un conteneur qui ne reste pas debout</h3>
+        <p>On ne peut pas faire <code>exec</code> dans un conteneur arrêté. On relance la même image avec un shell à la place de la commande normale :</p>
+        <pre class="term"><span class="p">$</span> docker run --rm -it --entrypoint sh nginx:alpine
+<span class="p">$</span> docker run --rm -v $(pwd)/lb/lb.conf:/etc/nginx/conf.d/default.conf nginx:alpine nginx -t</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DIAG RÉSEAU ============ -->
+  <section id="debug-reseau">
+    <p class="kicker">Enquêter &amp; dépanner</p>
+    <h2>Diagnostic réseau, couche par couche</h2>
+    <p class="sub">Exemple : nginx-lb répond 502. On descend la pile de la plus simple à la plus fine, et on s'arrête à la première qui échoue.</p>
+    <div class="card cheat-wrap">
+      <table class="cheat">
+        <thead><tr><th>Question</th><th>Commande</th><th>Si ça échoue…</th></tr></thead>
+        <tbody>
+          <tr><td style="font-family:var(--sans);white-space:normal">1. Les deux conteneurs sont-ils sur le même réseau ?</td><td><code>docker network inspect net-lb</code></td><td>Brancher : <code>docker network connect net-lb worker-1</code></td></tr>
+          <tr><td style="font-family:var(--sans);white-space:normal">2. Le nom se résout-il ?</td><td><code>docker exec nginx-lb nslookup worker-1</code></td><td>Bridge par défaut (pas de DNS), faute de frappe, ou conteneur arrêté. Le serveur DNS doit être <code>127.0.0.11</code>.</td></tr>
+          <tr><td style="font-family:var(--sans);white-space:normal">3. La machine répond-elle ?</td><td><code>docker exec nginx-lb ping -c 2 worker-1</code></td><td>Réseaux différents ou conteneur arrêté.</td></tr>
+          <tr><td style="font-family:var(--sans);white-space:normal">4. Le port écoute-t-il dans la cible ?</td><td><code>docker exec worker-1 netstat -tlnp</code></td><td>Le service n'a pas démarré, écoute un autre port, ou écoute sur <code>127.0.0.1</code> au lieu de <code>0.0.0.0</code>.</td></tr>
+          <tr><td style="font-family:var(--sans);white-space:normal">5. Le service HTTP répond-il ?</td><td><code>docker exec nginx-lb wget -qO- http://worker-1</code></td><td>Lire <code>docker logs worker-1</code> : erreur 403/404, fichier manquant dans le volume…</td></tr>
+          <tr><td style="font-family:var(--sans);white-space:normal">6. Le port est-il publié sur l'hôte ?</td><td><code>docker port nginx-lb</code><br><code>ss -tlnp | grep 8080</code></td><td><code>-p</code> oublié, ou port déjà pris (« port is already allocated »).</td></tr>
+          <tr><td style="font-family:var(--sans);white-space:normal">7. Ça répond depuis l'hôte ?</td><td><code>curl -v localhost:8080</code></td><td>Lire la ligne « Connected to » et le code HTTP. <code>Connection refused</code> = rien n'écoute.</td></tr>
+          <tr><td style="font-family:var(--sans);white-space:normal">8. La règle NAT existe-t-elle ?</td><td><code>sudo iptables -t nat -L DOCKER -n</code></td><td>Rare. Sur certains systèmes récents : <code>sudo nft list ruleset</code>.</td></tr>
+          <tr><td style="font-family:var(--sans);white-space:normal">9. Ça répond depuis le Mac / l'extérieur ?</td><td><code>curl -v http://IP_VM:8080</code></td><td>IP de la VM, socat, pare-feu (<code>sudo ufw status</code>), groupe de sécurité du cloud.</td></tr>
+          <tr><td style="font-family:var(--sans);white-space:normal">10. Les paquets passent-ils vraiment ?</td><td><code>sudo tcpdump -i any -n port 8080</code></td><td>Si rien ne s'affiche pendant un curl, le trafic n'arrive même pas à la VM.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div class="card mini">
+        <h3>Lire un curl -v</h3>
+        <pre class="term"><span class="p">$</span> curl -v localhost:8080
+<span class="c">*   Trying 127.0.0.1:8080...</span>
+<span class="g">* Connected to localhost (127.0.0.1) port 8080</span>   <span class="c"># TCP OK</span>
+<span class="c">&gt; GET / HTTP/1.1</span>                                  <span class="c"># ce qu'on envoie</span>
+<span class="c">&gt; Host: localhost:8080</span>
+<span class="y">&lt; HTTP/1.1 200 OK</span>                                <span class="c"># ce qu'on reçoit</span>
+<span class="y">&lt; Server: nginx/1.27.3</span>
+WELCOME TO WORKER-1</pre>
+      </div>
+      <div class="card mini">
+        <h3>127.0.0.1 ou 0.0.0.0 ?</h3>
+        <p>Dans un conteneur, <code>127.0.0.1</code> désigne <b>le conteneur lui-même</b>, pas l'hôte. Deux conséquences classiques :</p>
+        <ul>
+          <li>Une application qui écoute sur <code>127.0.0.1</code> dans le conteneur est injoignable de l'extérieur, même avec <code>-p</code>. Elle doit écouter sur <code>0.0.0.0</code>.</li>
+          <li><code>proxy_pass http://localhost:8081</code> dans nginx-lb vise nginx-lb lui-même. Pour un autre conteneur, on utilise son <b>nom</b>.</li>
+        </ul>
+        <p>Pour joindre l'hôte depuis un conteneur : son IP sur le bridge (souvent <code>172.17.0.1</code>), ou <code>host.docker.internal</code> sous Docker Desktop.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESSOURCES ============ -->
+  <section id="ressources">
+    <p class="kicker">Enquêter &amp; dépanner</p>
+    <h2>Ressources, événements et santé</h2>
+    <p class="sub">Quand un conteneur est lent, redémarre tout seul ou que le disque se remplit.</p>
+    <div class="two">
+      <div class="card mini">
+        <h3>Surveiller</h3>
+        <pre class="term"><span class="p">$</span> docker stats
+<span class="c">NAME       CPU %   MEM USAGE / LIMIT     NET I/O        PIDS</span>
+nginx-lb   0.02%   3.1MiB / 1.9GiB       15kB / 22kB    3
+worker-1   0.00%   2.8MiB / 1.9GiB       9kB / 14kB     3
+
+<span class="p">$</span> docker top nginx-lb            <span class="c"># processus vus depuis l'hôte</span>
+<span class="p">$</span> docker events                  <span class="c"># journal en direct : start, die, oom…</span>
+<span class="p">$</span> docker events --filter container=nginx-lb</pre>
+        <p class="file-note">Astuce : laisse <code>docker events</code> ouvert dans un terminal, puis fais <code>docker stop worker-2</code> dans un autre. Tu vois passer <code>kill</code>, <code>die</code>, <code>stop</code>.</p>
+      </div>
+      <div class="card mini">
+        <h3>Limiter et redémarrer</h3>
+        <pre class="term"><span class="p">$</span> docker run -d --memory 256m --cpus 0.5 nginx:alpine
+<span class="p">$</span> docker run -d --restart unless-stopped nginx:alpine
+<span class="p">$</span> docker update --restart always worker-1</pre>
+        <ul>
+          <li><code>--restart no</code> (défaut), <code>on-failure</code>, <code>always</code>, <code>unless-stopped</code>.</li>
+          <li>Un STATUS « Restarting (1) » = crash en boucle : lire les logs, pas relancer.</li>
+          <li>Dépassement de <code>--memory</code> : le noyau tue le processus (Exited 137, <code>OOMKilled: true</code> dans inspect).</li>
+        </ul>
+      </div>
+      <div class="card mini">
+        <h3>Healthcheck</h3>
+        <p>« Up » veut dire que le processus tourne, pas qu'il répond. Un healthcheck teste régulièrement le service :</p>
+        <pre class="term"><span class="c"># docker-compose.yml</span>
+  worker-1:
+    image: nginx:alpine
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost"]
+      interval: 10s
+      retries: 3</pre>
+        <p class="file-note"><code>docker ps</code> affiche alors <code>Up 2 minutes (healthy)</code> ou <code>(unhealthy)</code>.</p>
+      </div>
+      <div class="card mini">
+        <h3>Disque plein</h3>
+        <pre class="term"><span class="p">$</span> docker system df               <span class="c"># qui prend la place</span>
+<span class="p">$</span> docker container prune          <span class="c"># conteneurs arrêtés</span>
+<span class="p">$</span> docker image prune -a           <span class="c"># images non utilisées</span>
+<span class="p">$</span> docker system prune             <span class="c"># le ménage général</span></pre>
+        <p class="file-note">Attention : <code>docker volume prune</code> et <code>system prune --volumes</code> effacent des données pour de bon.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Codes de sortie (colonne STATUS : « Exited (X) »)</h3>
+      <div class="codes" id="exitCodes"></div>
+    </div>
+  </section>
+
+<!-- ============ AIDE-MÉMOIRE ============ -->
+  <section id="memo">
+    <p class="kicker">Enquêter &amp; dépanner</p>
+    <h2>Aide-mémoire</h2>
+    <p class="sub">Toutes les commandes du cours, classées. Tape un mot pour filtrer.</p>
+    <label for="cheatSearch" class="sr" style="position:absolute;left:-9999px">Rechercher une commande</label><input class="search" id="cheatSearch" type="search" placeholder="Rechercher : logs, réseau, volume, compose…" autocomplete="off">
+    <div class="card cheat-wrap">
+      <table class="cheat">
+        <thead><tr><th>Commande</th><th>À quoi ça sert</th></tr></thead>
+        <tbody id="cheat"></tbody>
+      </table>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Arrêter de taper sudo devant chaque commande</h3>
+      <pre class="term"><span class="p">$</span> sudo usermod -aG docker $USER
+<span class="p">$</span> newgrp docker            <span class="c"># ou se déconnecter / reconnecter</span>
+<span class="p">$</span> docker ps                <span class="c"># marche sans sudo</span></pre>
+      <p class="file-note">Attention : être dans le groupe <code>docker</code> revient à être root sur la machine. C'est normal sur une VM de TP, à éviter sur un serveur partagé.</p>
+    </div>
+  </section>
+
+  
+  
+</div>
+
+<script src="js/lab-chemin.js"></script>
+<script src="js/lab-simulateurs.js"></script>
+<script src="js/lab-sections.js"></script>
+<script src="js/content.js"></script>
+<script src="js/commandes.js"></script>
+<script src="js/iso.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
