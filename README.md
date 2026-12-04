@@ -4,7 +4,7 @@
 
 Conçu, écrit et construit par **[Sohayb](https://github.com/Sohayb05)**.
 
-👉 **Le cours en ligne : https://sohayb05.github.io/docker-pas-a-pas/**
+👉 **Le cours en ligne : https://docker-pas-a-pas.vercel.app/**
 
 ![Aperçu : un load balancer nginx et deux workers en maquette isométrique](og.png)
 
