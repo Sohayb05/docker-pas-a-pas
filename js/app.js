@@ -12,6 +12,20 @@
   const playback = ISO.playback;
   const AUTHOR = "Sohayb", GITHUB = "https://github.com/Sohayb05", REPO = "https://github.com/Sohayb05/docker-pas-a-pas";
   /* Pastille de position dans l'en-tête */
+  /* Rail des chapitres : un segment par chapitre, rempli selon l'avancement.
+     cur = chapitre courant (ou null), si = étape courante, all = tout rempli */
+  function rail(cur, si, all) {
+    const segs = CHAPTERS.map((c) => {
+      let f = 0;
+      if (all) f = 1;
+      else if (cur) f = c.n < cur.n ? 1 : c.n === cur.n ? (si + 1) / c.steps.length : 0;
+      return '<a class="seg' + (cur && c.n === cur.n ? " on" : "") + (f === 1 ? " full" : "") + '" href="#' + c.id + '-1" style="flex:' + c.steps.length + '" title="' + c.n + ". " + esc(c.title) + '"><i style="width:' + (f * 100).toFixed(1) + '%"></i></a>';
+    }).join("");
+    const label = cur
+      ? '<span class="rl-n">' + cur.n + '</span><span class="rl-t">' + esc(cur.title) + '</span><span class="rl-s">' + (si + 1) + " / " + cur.steps.length + "</span>"
+      : all ? '<span class="rl-t">Cours terminé · bravo !</span>' : '<span class="rl-t">' + CHAPTERS.length + " chapitres · " + total + " étapes</span>";
+    return '<div class="rail-l">' + label + '</div><div class="rail-s">' + segs + "</div>";
+  }
   function setCrumb(html, pos) {
     crumb.innerHTML = html;
     const tp = $("#tbPos");
@@ -118,8 +132,7 @@
       const pz = $("#pauseBtn"); if (pz) pz.addEventListener("click", togglePause);
       const sp = $("#speedBtn"); if (sp) sp.addEventListener("click", () => { const v = [0.5, 1, 2]; playback.speed = v[(v.indexOf(playback.speed) + 1) % v.length]; sp.textContent = playback.speed + "×"; });
     }
-    setCrumb('<span class="cr-ch"><i>' + c.n + "</i>" + esc(c.title) + '</span><span class="cr-sep">›</span><span class="cr-st">' + esc(st.t) + '</span><span class="cr-pg" title="Progression dans tout le cours">' + gi + " / " + total + "</span>",
-      c.n + " · " + (si + 1) + "/" + c.steps.length);
+    setCrumb(rail(c, si), c.n + " · " + (si + 1) + "/" + c.steps.length);
     document.title = st.t + " · Docker pas à pas · Sohayb";
     renderToc(c, si);
   }
@@ -134,12 +147,14 @@
     unmount(); ISO.stop();
     const pb = $("#progBar"); if (pb) pb.style.width = "0";
     view.innerHTML =
-      '<div class="home-hero"><div><p class="eyebrow">Cours interactif · Docker en français · par Sohayb</p><h1>Docker pas à pas, <em>un schéma à la fois</em></h1>' +
-      '<p class="lede">Chaque idée est une petite maquette animée que tu fais avancer étape par étape : conteneurs, images, réseaux, NAT, load balancer, puis l\'enquête quand quelque chose casse. Tout s\'appuie sur un vrai TP : un nginx qui répartit le trafic entre deux workers.</p>' +
-      '<div class="cta"><a class="btn primary" href="#pourquoi-1">Commencer le cours →</a><a class="btn" href="#lb-1">Voir le load balancer</a><a class="btn" href="#enquete-1">Dépanner</a></div>' +
-      '<p class="file-note" style="margin-top:14px">' + CHAPTERS.length + " chapitres · " + total + ' étapes · navigation au clavier avec <kbd>←</kbd> <kbd>→</kbd></p>' +
-      '<a class="author-card" href="#apropos"><span class="av">S</span><div><b>Sohayb</b><small>Auteur · a conçu, écrit et construit ce cours, maquettes animées comprises. En savoir plus →</small></div></a></div>' +
-      '<div class="stage iso-stage hero-stage"><span class="stage-tag">Aperçu · load balancer</span><div class="iso-box" id="homeStage">' + SIGN + '</div></div></div>' +
+      '<section class="hero2"><div class="hero2-txt">' +
+      '<p class="kick"><span class="dot"></span>Cours interactif gratuit · en français</p>' +
+      '<h1>Comprends Docker <span class="nl">en le <em>voyant</em> tourner.</span></h1>' +
+      '<p class="lede">Une idée par étape, une maquette 3D animée pour chaque idée : conteneurs, images, réseaux, NAT, puis un vrai load balancer nginx.</p>' +
+      '<div class="cta"><a class="btn primary big" href="#pourquoi-1">Commencer le cours →</a><a class="btn big" href="#lb-3">Voir les 7 algos de load balancing</a></div>' +
+      '<div class="stats"><div><b>' + CHAPTERS.length + '</b><span>chapitres</span></div><div><b>' + total + '</b><span>étapes animées</span></div><div><b>7</b><span>algos de load balancing</span></div></div>' +
+      '</div><div class="hero2-art"><div class="stage iso-stage hero-stage"><div class="iso-box" id="homeStage">' + SIGN + '</div><span class="live"><i></i>en direct · nginx répartit les requêtes</span></div></div></section>' +
+      '<a class="byline" href="#apropos"><span class="av">S</span><span>Un cours conçu, écrit et construit par <b>' + AUTHOR + '</b></span><span class="go">À propos →</span></a>' +
       '<h2 class="home-h">Les chapitres</h2><div class="chapters">' +
       CHAPTERS.map((c) => '<a class="chap" href="#' + c.id + '-1"><div class="thumb" data-ch="' + c.id + '"></div><div class="top"><span class="num">' + String(c.n).padStart(2, "0") + '</span><span class="cnt">' + c.steps.length + " étapes</span></div><b>" + c.title + "</b><p>" + c.blurb + '</p><div class="tags">' + c.tags.map((t) => "<span>" + esc(t) + "</span>").join("") + "</div></a>").join("") +
       '</div><p class="foot">Conçu et construit par <b>Sohayb</b>. Cours construit à partir d\'un vrai TP Docker (nginx:alpine, load balancer, VM Ubuntu sur Mac). Les adresses IP, versions et messages d\'erreur sont des exemples typiques : ils peuvent légèrement différer sur ta machine.</p>';
@@ -155,7 +170,7 @@
       t.appendChild(T.svg);
       ISO.apply(T, Object.assign({}, st, { seq: [] }), { instant: true, still: true });
     });
-    setCrumb('<span class="cr-home">' + CHAPTERS.length + " chapitres · " + total + " étapes · en 3D</span>", "");
+    setCrumb(rail(null, -1), "");
     document.title = "Docker pas à pas · par Sohayb";
     renderToc(null, -1);
   }
@@ -173,7 +188,7 @@
       '<div class="card"><h3>Ce qu\'il contient</h3><ul><li>' + CHAPTERS.length + " chapitres et " + total + ' étapes</li><li>des maquettes isométriques animées, dessinées par un moteur maison</li><li>les 7 algorithmes de load balancing de nginx en démo</li><li>chaque commande expliquée option par option</li><li>des simulateurs : cache de build, cycle de vie, load balancer</li></ul></div>' +
       '<div class="card"><h3>Comment il est fait</h3><p>HTML, CSS et JavaScript, sans framework ni dépendance. Les schémas sont du SVG calculé à la volée : projection isométrique, machines, câbles, paquets et caméra.</p><p>Le code est ouvert : réutilise-le librement, en citant l\'auteur (voir la licence).</p></div>' +
       "</div><p class=\"foot\">© " + new Date().getFullYear() + " " + AUTHOR + " · Docker pas à pas</p></div>";
-    setCrumb('<span class="cr-st">À propos de l\'auteur</span>', "");
+    setCrumb(rail(null, -1), "");
     document.title = "À propos · Docker pas à pas · " + AUTHOR;
     renderToc("apropos", -1);
   }
@@ -188,7 +203,7 @@
       '<div class="end-list">' + CHAPTERS.map((c) => '<a href="#' + c.id + '-1"><span>' + String(c.n).padStart(2, "0") + "</span>" + c.title + " ✓</a>").join("") + "</div>" +
       '<div class="end-sign"><span class="av">S</span><div>Un cours conçu et construit par <b>' + AUTHOR + '</b><br><a href="' + REPO + '" target="_blank" rel="noopener">github.com/Sohayb05/docker-pas-a-pas</a></div></div>' +
       '<div class="cta"><a class="btn primary" href="#enquete-' + CHAPTERS[CHAPTERS.length - 1].steps.length + '">Revoir l\'aide-mémoire</a><a class="btn" href="#pourquoi-1">Recommencer</a><a class="btn" href="#apropos">À propos de l\'auteur</a></div></div></div>';
-    setCrumb('<span class="cr-st">Cours terminé 🎉</span><span class="cr-pg">' + total + " / " + total + "</span>", "Terminé ✓");
+    setCrumb(rail(null, -1, true), "Terminé ✓");
     document.title = "Cours terminé · Docker pas à pas · " + AUTHOR;
     renderToc(null, -1);
   }

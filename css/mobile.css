@@ -14,7 +14,6 @@ button, .btn, a { touch-action: manipulation; -webkit-tap-highlight-color: trans
 
   /* en-tête compact */
   .topbar { gap: 10px; padding-block: 8px; }
-  .topbar .crumb { display: none; }
   .brand-mark { width: 32px; height: 32px; }
 
   /* la maquette reste visible pendant qu'on lit */
@@ -115,19 +114,39 @@ button, .btn, a { touch-action: manipulation; -webkit-tap-highlight-color: trans
   .stepview > .iso-stage .iso-box { height: calc(100svh - 150px); }
 }
 
-/* en-tête v2 sur téléphone */
+/* en-tête v3 sur téléphone : le rail devient une fine bande sous l'en-tête */
+@media (max-width: 960px) {
+  .topbar { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 10px; padding-bottom: 14px; }
+  .topbar > #menuBtn { display: grid; }
+  .crumb { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; display: block; padding: 0; }
+  .crumb .rail-l { display: none; }
+  .crumb .rail-s { height: 5px; gap: 2px; padding: 0 2px; }
+  .crumb .seg { border-radius: 2px 2px 0 0; border-bottom: 0; }
+  .tb-actions { grid-column: 4; }
+  .sig-t { display: none; }
+  .sig { padding: 3px; }
+  .tb-pos { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .tb-pos[hidden] { display: none; }
+  .hero2 { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 6px; }
+}
 @media (max-width: 760px) {
-  .topbar { gap: 8px; min-height: 56px; }
+  .topbar { min-height: 56px; padding-block: 8px 13px; }
   #themeBtn { display: grid !important; }
   .tb-btn { width: 36px; height: 36px; }
-  .tb-actions { margin-left: auto; gap: 6px; }
+  .tb-actions { gap: 6px; }
   .logo3d { width: 32px; height: 32px; } .logo3d svg { width: 30px; height: 30px; }
-  .brand b { font-size: 16px; white-space: nowrap; }
-  .brand { min-width: 0; }
-  .tb-pos { font-size: 10.5px; padding: 4px 8px; }
-  .home-hero .eyebrow { font-size: 10px; letter-spacing: .06em; }
+  .brand b { font-size: 16.5px; }
+  .hero2 h1 { font-size: 36px; }
+  .hero2 .lede { font-size: 15.5px; margin-bottom: 18px; }
+  .hero2 .cta .btn { flex: 1 1 100%; text-align: center; }
+  .hero2 .cta { margin-bottom: 20px; }
+  .stats b { font-size: 26px; }
+  .stats span { font-size: 11.5px; }
+  .hero2-art .iso-box { height: 290px; }
+  .byline { font-size: 13px; }
 }
 @media (max-width: 400px) {
   .tb-actions a.tb-btn { display: none; }
-  .brand-txt small { display: none; }
+  .tb-pos { display: none !important; }
+  .hero2 h1 { font-size: 32px; }
 }
