@@ -368,9 +368,12 @@ const ISO = (() => {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     ids.forEach((id) => { const it = S.items[id]; if (!it || !it.bounds) return; const b = it.bounds; x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); });
     if (x0 > x1) return;
-    y0 -= 30; x0 -= 40; x1 += 40; y1 += 30;
+    /* sur téléphone : cadrage serré, la maquette remplit l'écran */
+    const compact = !small && window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
+    const px = compact ? 14 : 40, py = compact ? 12 : 30;
+    y0 -= py; x0 -= px; x1 += px; y1 += py;
     let w = x1 - x0, h = y1 - y0;
-    const minW = small ? 0 : 560, minH = small ? 0 : 330;
+    const minW = small ? 0 : compact ? 340 : 560, minH = small ? 0 : compact ? 230 : 330;
     if (w < minW) { x0 -= (minW - w) / 2; w = minW; }
     if (h < minH) { y0 -= (minH - h) / 2; h = minH; }
     const to = [x0, y0, w, h];
@@ -493,9 +496,11 @@ const ISO = (() => {
       });
       if (it.sub) it.sub.textContent = lab[id] != null ? lab[id] : it.def;
     }
-    fit(S, [...show], opts.instant, opts.still);
+    S.lastShow = [...show]; S.lastSmall = opts.still;
+    fit(S, S.lastShow, opts.instant, opts.still);
     if (!opts.still) play(S, st.seq || [], opts.onPacket);
   }
 
-  return { build, apply, stop, playback, PAL, GLYPH };
+  const refit = (S) => { if (S && S.lastShow) fit(S, S.lastShow, true, S.lastSmall); };
+  return { build, apply, refit, stop, playback, PAL, GLYPH };
 })();

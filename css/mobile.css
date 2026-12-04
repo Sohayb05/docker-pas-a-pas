@@ -1,0 +1,116 @@
+/* Docker pas à pas · © 2026 Sohayb · https://github.com/Sohayb05
+   mobile.css — mode téléphone : maquette fixée en haut, texte qui défile dessous,
+   barre de navigation en bas, rien ne dépasse de l'écran. */
+
+.mnav, .kbd.touch { display: none; }
+button, .btn, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* ---- Tablettes et téléphones ---- */
+@media (max-width: 760px) {
+  :root { --tb: 57px; --nav: 64px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { overflow-x: hidden; }
+  .main { padding: 12px max(12px, env(safe-area-inset-left, 0px)) calc(var(--nav) + 24px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-right, 0px)); }
+
+  /* en-tête compact */
+  .topbar { gap: 10px; padding-block: 8px; }
+  .topbar .crumb { display: none; }
+  .brand-mark { width: 32px; height: 32px; }
+
+  /* la maquette reste visible pendant qu'on lit */
+  .stepview { gap: 12px; }
+  .stepview > .iso-stage { position: sticky; top: calc(var(--tb) + env(safe-area-inset-top, 0px)); z-index: 6; border-radius: 16px; box-shadow: 2px 3px 0 #1d1b18 !important; }
+  .stepview > .iso-stage .iso-box { height: clamp(220px, 40svh, 340px); border-radius: 16px; }
+  .iso-stage .legend { display: none; }
+  .stage-tag { top: 8px; left: 8px; font-size: 9.5px; padding: 2px 7px; }
+  .stage-ctl { top: 6px; right: 6px; gap: 4px; }
+  .stage-ctl .btn { padding: 0; width: 34px; height: 30px; font-size: 0; display: grid; place-items: center; }
+  .stage-ctl #pauseBtn::before { content: "❚❚"; font-size: 11px; }
+  .stage-ctl #pauseBtn[aria-pressed="true"]::before { content: "▶"; }
+  .stage-ctl #speedBtn { font-size: 11px; width: auto; padding: 0 8px; }
+  .stage-ctl #replay::before { content: "↺"; font-size: 15px; }
+  .wm { font-size: 9.5px; right: 10px; bottom: 6px; }
+
+  /* le texte */
+  .narr { padding: 16px; border-radius: 16px; gap: 10px; }
+  .narr h2 { font-size: 22px; }
+  .narr .txt { font-size: 15.5px; }
+  .narr .pn, .narr .kbd { display: none; }
+  .narr .kbd.touch { display: block; }
+  .stepview.widget .narr .kbd.touch { display: none; }
+  .dots a { min-width: 34px; height: 32px; }
+
+  /* barre du bas, à portée de pouce */
+  .mnav { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px; align-items: center; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    background: var(--topbar); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+  .mnav .btn { height: 46px; display: grid; place-items: center; text-decoration: none; font-size: 15px; padding: 0 18px; }
+  .mnav .btn:first-child { padding: 0; font-size: 20px; }
+  .mnav-mid { min-width: 0; text-align: center; line-height: 1.2; }
+  .mnav-mid b { display: block; font-family: var(--mono); font-size: 13px; }
+  .mnav-mid span { display: block; font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* terminal expliqué */
+  .termx { border-radius: 10px; }
+  .tx-row { padding: 9px 10px; }
+  .tx-line { font-size: 12px; }
+  .tx-chips { grid-template-columns: minmax(0, 1fr); gap: 1px; }
+  .tx-chip { display: block; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  .tx-chip:last-child { border-bottom: 0; }
+  .tx-chip code { display: block; max-width: none; }
+  .tx-chip em { display: block; }
+  .callout { font-size: 14.5px; }
+  .flow li { font-size: 13px; }
+
+  /* labos : rien ne dépasse */
+  .wmount { min-width: 0; overflow-x: hidden; }
+  .wmount * { min-width: 0; }
+  .wmount .card, .wmount pre, .wmount .term, .wmount .json { max-width: 100%; }
+  .wmount pre, .wmount .term { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .wmount table { display: block; overflow-x: auto; max-width: 100%; }
+  .wmount svg { max-width: 100%; height: auto; }
+  .wmount .card { padding: 14px; }
+  .wmount h2 { font-size: 22px; }
+  .wmount .tabs { flex-wrap: wrap; }
+  .wmount .diagram { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .wmount .diagram svg { min-width: 600px; }
+  .wmount .diagram::after { content: "← fais glisser le schéma →"; display: block; text-align: center; font-family: var(--mono); font-size: 11px; color: var(--ink-soft); padding-top: 8px; position: sticky; left: 0; }
+  .wmount table.cheat { display: block; overflow: visible; min-width: 0; }
+  .wmount table.cheat thead { display: none; }
+  .wmount table.cheat tbody, .wmount table.cheat tr, .wmount table.cheat td { display: block; width: auto; }
+  .wmount table.cheat tr { padding: 9px 0; border-bottom: 1px dashed var(--line); }
+  .wmount table.cheat td { padding: 2px 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  .wmount table.cheat td:first-child { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink); }
+  .wmount table.cheat tr.grp { border-bottom: 0; padding-top: 14px; }
+  input, select, textarea { font-size: 16px !important; } /* évite le zoom automatique d'iOS */
+
+  /* accueil */
+  .home-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .home-hero h1 { font-size: 38px; }
+  .home-hero .lede { font-size: 15.5px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cta .btn { flex: 1 1 auto; text-align: center; }
+  .hero-stage .iso-box { height: 280px; }
+  .chapters { grid-template-columns: minmax(0, 1fr) !important; }
+  .author-card { max-width: none; }
+
+  /* À propos, fin */
+  .about-head { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .av.big { width: 72px; height: 72px; font-size: 36px; border-radius: 20px; }
+  .end-list { grid-template-columns: minmax(0, 1fr); }
+  .end-card .cta .btn { flex: 1 1 100%; }
+}
+
+/* ---- Petits téléphones ---- */
+@media (max-width: 380px) {
+  .brand-txt small { display: none; }
+  .home-hero h1 { font-size: 33px; }
+  .mnav .btn { padding: 0 12px; font-size: 14px; }
+}
+
+/* ---- Téléphone à l'horizontale : maquette et texte côte à côte ---- */
+@media (max-width: 960px) and (orientation: landscape) and (max-height: 500px) {
+  .stepview:not(.widget) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .stepview > .iso-stage { position: sticky; top: calc(var(--tb, 57px) + 6px); }
+  .stepview > .iso-stage .iso-box { height: calc(100svh - 150px); }
+}

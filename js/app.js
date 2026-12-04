@@ -55,6 +55,20 @@
     const pz = $("#pauseBtn"); if (pz) { pz.setAttribute("aria-pressed", playback.paused); pz.textContent = playback.paused ? "▶ Lecture" : "❚❚ Pause"; }
   }
 
+  /* ---------- Téléphone : glisser sur la maquette pour changer d'étape ---------- */
+  let curS = null;
+  function swipe(el, prev, next) {
+    if (!el) return;
+    let x0 = 0, y0 = 0, t0 = 0;
+    el.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, { passive: true });
+    el.addEventListener("touchend", (e) => {
+      const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Date.now() - t0 < 600 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) location.hash = (dx < 0 ? next : prev).slice(1);
+    }, { passive: true });
+  }
+  let rz = null;
+  window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (curS && curS.svg.isConnected) ISO.refit(curS); }, 150); });
+
   /* ---------- Vue étape ---------- */
   function renderStep(c, si) {
     const st = c.steps[si];
@@ -78,15 +92,18 @@
     const pb = $("#progBar"); if (pb) pb.style.width = (gi / total * 100).toFixed(1) + "%";
 
     const narr = '<div class="narr"><div class="meta"><span>Chapitre ' + c.n + " · " + c.title + "</span><span>" + (si + 1) + " / " + c.steps.length + '</span></div><h2>' + st.t + '</h2><div class="txt">' + st.h + "</div>" + call + flow + (st.cmd ? cmdBlock(st.cmd) : "") +
-      '<div class="dots">' + dots + '</div><div class="pn"><a class="btn" href="' + prev + '">← Précédent</a><a class="btn primary" href="' + next + '">' + nextLabel + ' →</a></div><div class="kbd">Flèches <kbd>←</kbd> <kbd>→</kbd> pour naviguer · <kbd>Espace</kbd> pause</div></div>';
+      '<div class="dots">' + dots + '</div><div class="pn"><a class="btn" href="' + prev + '">← Précédent</a><a class="btn primary" href="' + next + '">' + nextLabel + ' →</a></div><div class="kbd">Flèches <kbd>←</kbd> <kbd>→</kbd> pour naviguer · <kbd>Espace</kbd> pause</div><div class="kbd touch">Glisse la maquette vers la gauche ou la droite pour changer d\'étape</div></div>';
 
+    const mnav = '<nav class="mnav" aria-label="Navigation entre les étapes"><a class="btn" href="' + prev + '" aria-label="Étape précédente">←</a><div class="mnav-mid"><b>' + (si + 1) + " / " + c.steps.length + "</b><span>" + esc(c.title) + '</span></div><a class="btn primary" href="' + next + '">' + nextLabel + " →</a></nav>";
     if (isW) {
-      view.innerHTML = '<div class="stepview widget">' + narr + '<div class="wmount" id="wmount"></div></div>';
+      view.innerHTML = '<div class="stepview widget">' + narr + '<div class="wmount" id="wmount"></div></div>' + mnav;
       mount(st.widget, $("#wmount"));
     } else {
       const ctl = seq.length ? '<div class="stage-ctl"><button class="btn" type="button" id="pauseBtn" aria-pressed="' + playback.paused + '">' + (playback.paused ? "▶ Lecture" : "❚❚ Pause") + '</button><button class="btn" type="button" id="speedBtn" title="Vitesse des paquets">' + playback.speed + '×</button><button class="btn" type="button" id="replay">↺ Rejouer</button></div>' : "";
-      view.innerHTML = '<div class="stepview"><div class="stage iso-stage"><span class="stage-tag">Schéma ' + c.n + "." + (si + 1) + "</span>" + ctl + '<div class="iso-box">' + SIGN + '</div>' + legend + "</div>" + narr + "</div>";
+      view.innerHTML = '<div class="stepview"><div class="stage iso-stage"><span class="stage-tag">Schéma ' + c.n + "." + (si + 1) + "</span>" + ctl + '<div class="iso-box">' + SIGN + '</div>' + legend + "</div>" + narr + "</div>" + mnav;
       const S = sceneFor(c);
+      curS = S;
+      swipe($(".iso-stage", view), prev, next);
       const fresh = !S.svg.isConnected && !S.vb;
       $(".iso-box", view).appendChild(S.svg);
       const onPacket = (i) => document.querySelectorAll(".flow li").forEach((li, j) => li.classList.toggle("now", j === i));
