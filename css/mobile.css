@@ -114,3 +114,20 @@ button, .btn, a { touch-action: manipulation; -webkit-tap-highlight-color: trans
   .stepview > .iso-stage { position: sticky; top: calc(var(--tb, 57px) + 6px); }
   .stepview > .iso-stage .iso-box { height: calc(100svh - 150px); }
 }
+
+/* en-tête v2 sur téléphone */
+@media (max-width: 760px) {
+  .topbar { gap: 8px; min-height: 56px; }
+  #themeBtn { display: grid !important; }
+  .tb-btn { width: 36px; height: 36px; }
+  .tb-actions { margin-left: auto; gap: 6px; }
+  .logo3d { width: 32px; height: 32px; } .logo3d svg { width: 30px; height: 30px; }
+  .brand b { font-size: 16px; white-space: nowrap; }
+  .brand { min-width: 0; }
+  .tb-pos { font-size: 10.5px; padding: 4px 8px; }
+  .home-hero .eyebrow { font-size: 10px; letter-spacing: .06em; }
+}
+@media (max-width: 400px) {
+  .tb-actions a.tb-btn { display: none; }
+  .brand-txt small { display: none; }
+}
